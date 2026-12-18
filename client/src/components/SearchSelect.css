@@ -1,0 +1,44 @@
+.ss { position: relative; }
+
+.ss-list {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 30;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: #fff;
+  border: 1px solid #b9c1d6;
+  border-radius: 8px;
+  max-height: 280px;
+  overflow-y: auto;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
+.ss-item {
+  padding: 10px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  min-height: 44px;
+}
+.ss-item.active { background: var(--info-bg); }
+
+.ss-title { display: block; font-weight: 600; }
+.ss-sub { display: block; color: var(--muted); font-size: 0.9rem; }
+
+.ss-note { padding: 10px 12px; color: var(--muted); }
+.ss-note.error { color: var(--danger); font-weight: 600; }
+
+.ss-picked {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border: 2px solid var(--success);
+  background: var(--success-bg);
+  border-radius: 8px;
+}
+.ss-picked.invalid { border-color: var(--danger); background: var(--danger-bg); }
