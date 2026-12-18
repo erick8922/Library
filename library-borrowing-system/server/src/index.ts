@@ -4,6 +4,7 @@ import dotenv from "dotenv";
 import { pool } from "./db";
 import booksRouter from "./routes/books";
 import membersRouter from "./routes/members";
+import borrowRouter from "./routes/borrow";
 
 dotenv.config();
 
@@ -14,6 +15,8 @@ app.use(express.json());
 app.use("/api/books", booksRouter);
 
 app.use("/api/members", membersRouter);
+app.use("/api/borrow", borrowRouter);
+
 
 app.get("/api/health", (_req, res) => {
   res.json({ status: "ok" });
