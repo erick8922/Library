@@ -1,128 +1,150 @@
 import { Router } from "express";
-import { ResultSetHeader, RowDataPacket } from "mysql2";
+import type { ResultSetHeader } from "mysql2";
 import { pool } from "../db";
+import { asyncHandler, HttpError, mysqlErrorCode } from "../errors";
+import type { CountRow, MemberRow } from "../types";
+import {
+  likePattern,
+  paginated,
+  parseId,
+  parsePaging,
+  queryString,
+} from "../utils";
+import { validateMember } from "../validation";
 
 const router = Router();
 
-function validateMember(body: any): string | null {
-  const { name, student_id, contact } = body;
-  if (!name || typeof name !== "string" || !name.trim()) {
-    return "Name is required";
+const SELECT_MEMBERS = `
+  SELECT m.id, m.name, m.student_id, m.contact,
+         CAST(COUNT(r.id) AS SIGNED) AS active_borrows
+  FROM members m
+  LEFT JOIN borrow_records r
+    ON r.member_id = m.id AND r.date_returned IS NULL
+`;
+
+async function findMember(id: number): Promise<MemberRow> {
+  const [rows] = await pool.query<MemberRow[]>(
+    `${SELECT_MEMBERS} WHERE m.id = ? GROUP BY m.id`,
+    [id]
+  );
+  const member = rows[0];
+  if (!member) {
+    throw new HttpError(404, "Member not found. They may have been deleted.");
   }
-  if (!student_id || typeof student_id !== "string" || !student_id.trim()) {
-    return "Student ID is required";
-  }
-  if (!contact || typeof contact !== "string" || !contact.trim()) {
-    return "Contact is required";
-  }
-  // Contact: numbers lang, 7 hanggang 15 digits (pwedeng may + sa unahan)
-  if (!/^\+?\d{7,15}$/.test(contact.trim())) {
-    return "Contact must be 7 to 15 digits";
-  }
-  return null;
+  return member;
 }
 
-// GET /api/members?search=juan
-router.get("/", async (req, res) => {
-  try {
-    const search = String(req.query.search || "").trim();
-    let sql = "SELECT id, name, student_id, contact FROM members";
-    const params: string[] = [];
-    if (search) {
-      sql += " WHERE name LIKE ? OR student_id LIKE ?";
-      params.push(`%${search}%`, `%${search}%`);
-    }
-    sql += " ORDER BY name";
-    const [rows] = await pool.query<RowDataPacket[]>(sql, params);
-    res.json(rows);
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Failed to fetch members" });
+function rethrowDuplicate(err: unknown): never {
+  if (mysqlErrorCode(err) === "ER_DUP_ENTRY") {
+    const message = "This student ID is already registered.";
+    throw new HttpError(409, message, { student_id: message });
   }
-});
+  throw err;
+}
+
+// GET /api/members?search=&borrowing=yes|no&page=1&limit=10
+router.get(
+  "/",
+  asyncHandler(async (req, res) => {
+    const search = queryString(req.query.search);
+    const borrowing = queryString(req.query.borrowing);
+    const paging = parsePaging(req.query);
+
+    const where: string[] = [];
+    const params: (string | number)[] = [];
+
+    if (search) {
+      const pattern = likePattern(search);
+      where.push("(m.name LIKE ? OR m.student_id LIKE ? OR m.contact LIKE ?)");
+      params.push(pattern, pattern, pattern);
+    }
+
+    let having = "";
+    if (borrowing === "yes") having = "HAVING active_borrows > 0";
+    else if (borrowing === "no") having = "HAVING active_borrows = 0";
+    else if (borrowing !== "") {
+      throw new HttpError(400, "borrowing must be 'yes' or 'no'.");
+    }
+
+    const whereSql = where.length > 0 ? `WHERE ${where.join(" AND ")}` : "";
+    const baseSql = `${SELECT_MEMBERS} ${whereSql} GROUP BY m.id ${having}`;
+
+    const [countRows] = await pool.query<CountRow[]>(
+      `SELECT COUNT(*) AS total FROM (${baseSql}) AS filtered`,
+      params
+    );
+    const [rows] = await pool.query<MemberRow[]>(
+      `${baseSql} ORDER BY m.name LIMIT ? OFFSET ?`,
+      [...params, paging.limit, paging.offset]
+    );
+
+    res.json(paginated(rows, Number(countRows[0].total), paging));
+  })
+);
 
 // GET /api/members/:id
-router.get("/:id", async (req, res) => {
-  try {
-    const [rows] = await pool.query<RowDataPacket[]>(
-      "SELECT id, name, student_id, contact FROM members WHERE id = ?",
-      [req.params.id]
-    );
-    if (rows.length === 0) {
-      return res.status(404).json({ error: "Member not found" });
-    }
-    res.json(rows[0]);
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Failed to fetch member" });
-  }
-});
+router.get(
+  "/:id",
+  asyncHandler(async (req, res) => {
+    res.json(await findMember(parseId(req.params.id)));
+  })
+);
 
 // POST /api/members
-router.post("/", async (req, res) => {
-  const error = validateMember(req.body);
-  if (error) return res.status(400).json({ error });
-
-  try {
-    const { name, student_id, contact } = req.body;
-    const [result] = await pool.query<ResultSetHeader>(
-      "INSERT INTO members (name, student_id, contact) VALUES (?, ?, ?)",
-      [name.trim(), student_id.trim(), contact.trim()]
-    );
-    res.status(201).json({ id: result.insertId, name, student_id, contact });
-  } catch (err: any) {
-    if (err.code === "ER_DUP_ENTRY") {
-      return res.status(409).json({ error: "Student ID already exists" });
+router.post(
+  "/",
+  asyncHandler(async (req, res) => {
+    const input = validateMember(req.body);
+    try {
+      const [result] = await pool.query<ResultSetHeader>(
+        "INSERT INTO members (name, student_id, contact) VALUES (?, ?, ?)",
+        [input.name, input.student_id, input.contact]
+      );
+      res.status(201).json(await findMember(result.insertId));
+    } catch (err) {
+      rethrowDuplicate(err);
     }
-    console.error(err);
-    res.status(500).json({ error: "Failed to create member" });
-  }
-});
+  })
+);
 
 // PUT /api/members/:id
-router.put("/:id", async (req, res) => {
-  const error = validateMember(req.body);
-  if (error) return res.status(400).json({ error });
-
-  try {
-    const { name, student_id, contact } = req.body;
-    const [result] = await pool.query<ResultSetHeader>(
-      "UPDATE members SET name = ?, student_id = ?, contact = ? WHERE id = ?",
-      [name.trim(), student_id.trim(), contact.trim(), req.params.id]
-    );
-    if (result.affectedRows === 0) {
-      return res.status(404).json({ error: "Member not found" });
+router.put(
+  "/:id",
+  asyncHandler(async (req, res) => {
+    const id = parseId(req.params.id);
+    await findMember(id);
+    const input = validateMember(req.body);
+    try {
+      await pool.query(
+        "UPDATE members SET name = ?, student_id = ?, contact = ? WHERE id = ?",
+        [input.name, input.student_id, input.contact, id]
+      );
+    } catch (err) {
+      rethrowDuplicate(err);
     }
-    res.json({ id: Number(req.params.id), name, student_id, contact });
-  } catch (err: any) {
-    if (err.code === "ER_DUP_ENTRY") {
-      return res.status(409).json({ error: "Student ID already exists" });
-    }
-    console.error(err);
-    res.status(500).json({ error: "Failed to update member" });
-  }
-});
+    res.json(await findMember(id));
+  })
+);
 
 // DELETE /api/members/:id
-router.delete("/:id", async (req, res) => {
-  try {
-    const [result] = await pool.query<ResultSetHeader>(
-      "DELETE FROM members WHERE id = ?",
-      [req.params.id]
-    );
-    if (result.affectedRows === 0) {
-      return res.status(404).json({ error: "Member not found" });
+router.delete(
+  "/:id",
+  asyncHandler(async (req, res) => {
+    const id = parseId(req.params.id);
+    await findMember(id);
+    try {
+      await pool.query("DELETE FROM members WHERE id = ?", [id]);
+    } catch (err) {
+      if (mysqlErrorCode(err) === "ER_ROW_IS_REFERENCED_2") {
+        throw new HttpError(
+          409,
+          "This member cannot be deleted because they have borrow records."
+        );
+      }
+      throw err;
     }
-    res.json({ message: "Member deleted" });
-  } catch (err: any) {
-    if (err.code === "ER_ROW_IS_REFERENCED_2") {
-      return res
-        .status(409)
-        .json({ error: "Cannot delete a member that has borrow records" });
-    }
-    console.error(err);
-    res.status(500).json({ error: "Failed to delete member" });
-  }
-});
+    res.status(204).send();
+  })
+);
 
 export default router;

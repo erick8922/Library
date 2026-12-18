@@ -1,0 +1,28 @@
+CREATE DATABASE IF NOT EXISTS library_db
+  CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE library_db;
+
+CREATE TABLE IF NOT EXISTS books (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  title VARCHAR(255) NOT NULL,
+  author VARCHAR(255) NOT NULL,
+  total_copies INT NOT NULL DEFAULT 1
+);
+
+CREATE TABLE IF NOT EXISTS members (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(255) NOT NULL,
+  student_id VARCHAR(50) NOT NULL UNIQUE,
+  contact VARCHAR(50) NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS borrow_records (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  book_id INT NOT NULL,
+  member_id INT NOT NULL,
+  date_borrowed DATE NOT NULL,
+  due_date DATE NOT NULL,
+  date_returned DATE NULL,
+  FOREIGN KEY (book_id) REFERENCES books(id),
+  FOREIGN KEY (member_id) REFERENCES members(id)
+);

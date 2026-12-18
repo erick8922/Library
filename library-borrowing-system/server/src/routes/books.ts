@@ -1,128 +1,159 @@
 import { Router } from "express";
-import { ResultSetHeader, RowDataPacket } from "mysql2";
+import type { ResultSetHeader } from "mysql2";
 import { pool } from "../db";
+import { asyncHandler, HttpError, mysqlErrorCode } from "../errors";
+import type { BookInput, BookRow, CountRow, IdRow } from "../types";
+import {
+  likePattern,
+  paginated,
+  parseId,
+  parsePaging,
+  queryString,
+} from "../utils";
+import { validateBook } from "../validation";
 
 const router = Router();
 
-// Validation: ginagamit sa create at update
-function validateBook(body: any): string | null {
-  const { title, author, total_copies } = body;
-  if (!title || typeof title !== "string" || !title.trim()) {
-    return "Title is required";
-  }
-  if (!author || typeof author !== "string" || !author.trim()) {
-    return "Author is required";
-  }
-  if (!Number.isInteger(total_copies) || total_copies < 1) {
-    return "Total copies must be a whole number of at least 1";
-  }
-  return null;
-}
-
-// Query na may available_copies (total minus mga hindi pa naisasauli)
-const BOOKS_QUERY = `
+const SELECT_BOOKS = `
   SELECT b.id, b.title, b.author, b.total_copies,
-         b.total_copies - COUNT(r.id) AS available_copies
+         CAST(b.total_copies - COUNT(r.id) AS SIGNED) AS available_copies
   FROM books b
   LEFT JOIN borrow_records r
     ON r.book_id = b.id AND r.date_returned IS NULL
 `;
 
-// GET /api/books?search=rizal
-router.get("/", async (req, res) => {
-  try {
-    const search = String(req.query.search || "").trim();
-    let sql = BOOKS_QUERY;
-    const params: string[] = [];
-    if (search) {
-      sql += " WHERE b.title LIKE ? OR b.author LIKE ?";
-      params.push(`%${search}%`, `%${search}%`);
-    }
-    sql += " GROUP BY b.id ORDER BY b.title";
-    const [rows] = await pool.query<RowDataPacket[]>(sql, params);
-    res.json(rows);
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Failed to fetch books" });
+async function findBook(id: number): Promise<BookRow> {
+  const [rows] = await pool.query<BookRow[]>(
+    `${SELECT_BOOKS} WHERE b.id = ? GROUP BY b.id`,
+    [id]
+  );
+  const book = rows[0];
+  if (!book) {
+    throw new HttpError(404, "Book not found. It may have been deleted.");
   }
-});
+  return book;
+}
+
+async function assertNotDuplicate(input: BookInput, ignoreId: number): Promise<void> {
+  const [rows] = await pool.query<IdRow[]>(
+    "SELECT id FROM books WHERE title = ? AND author = ? AND id <> ? LIMIT 1",
+    [input.title, input.author, ignoreId]
+  );
+  if (rows.length > 0) {
+    throw new HttpError(
+      409,
+      "This book is already in the system. To add more copies, edit the book and increase its total copies.",
+      { title: "This title by this author already exists." }
+    );
+  }
+}
+
+// GET /api/books?search=&availability=available|unavailable&page=1&limit=10
+router.get(
+  "/",
+  asyncHandler(async (req, res) => {
+    const search = queryString(req.query.search);
+    const availability = queryString(req.query.availability);
+    const paging = parsePaging(req.query);
+
+    const where: string[] = [];
+    const params: (string | number)[] = [];
+
+    if (search) {
+      const pattern = likePattern(search);
+      where.push("(b.title LIKE ? OR b.author LIKE ?)");
+      params.push(pattern, pattern);
+    }
+
+    let having = "";
+    if (availability === "available") having = "HAVING available_copies > 0";
+    else if (availability === "unavailable") having = "HAVING available_copies <= 0";
+    else if (availability !== "") {
+      throw new HttpError(400, "availability must be 'available' or 'unavailable'.");
+    }
+
+    const whereSql = where.length > 0 ? `WHERE ${where.join(" AND ")}` : "";
+    const baseSql = `${SELECT_BOOKS} ${whereSql} GROUP BY b.id ${having}`;
+
+    const [countRows] = await pool.query<CountRow[]>(
+      `SELECT COUNT(*) AS total FROM (${baseSql}) AS filtered`,
+      params
+    );
+    const [rows] = await pool.query<BookRow[]>(
+      `${baseSql} ORDER BY b.title LIMIT ? OFFSET ?`,
+      [...params, paging.limit, paging.offset]
+    );
+
+    res.json(paginated(rows, Number(countRows[0].total), paging));
+  })
+);
 
 // GET /api/books/:id
-router.get("/:id", async (req, res) => {
-  try {
-    const [rows] = await pool.query<RowDataPacket[]>(
-      BOOKS_QUERY + " WHERE b.id = ? GROUP BY b.id",
-      [req.params.id]
-    );
-    if (rows.length === 0) {
-      return res.status(404).json({ error: "Book not found" });
-    }
-    res.json(rows[0]);
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Failed to fetch book" });
-  }
-});
+router.get(
+  "/:id",
+  asyncHandler(async (req, res) => {
+    res.json(await findBook(parseId(req.params.id)));
+  })
+);
 
 // POST /api/books
-router.post("/", async (req, res) => {
-  const error = validateBook(req.body);
-  if (error) return res.status(400).json({ error });
+router.post(
+  "/",
+  asyncHandler(async (req, res) => {
+    const input = validateBook(req.body);
+    await assertNotDuplicate(input, 0);
 
-  try {
-    const { title, author, total_copies } = req.body;
     const [result] = await pool.query<ResultSetHeader>(
       "INSERT INTO books (title, author, total_copies) VALUES (?, ?, ?)",
-      [title.trim(), author.trim(), total_copies]
+      [input.title, input.author, input.total_copies]
     );
-    res.status(201).json({ id: result.insertId, title, author, total_copies });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Failed to create book" });
-  }
-});
+    res.status(201).json(await findBook(result.insertId));
+  })
+);
 
 // PUT /api/books/:id
-router.put("/:id", async (req, res) => {
-  const error = validateBook(req.body);
-  if (error) return res.status(400).json({ error });
+router.put(
+  "/:id",
+  asyncHandler(async (req, res) => {
+    const id = parseId(req.params.id);
+    const current = await findBook(id);
+    const input = validateBook(req.body);
 
-  try {
-    const { title, author, total_copies } = req.body;
-    const [result] = await pool.query<ResultSetHeader>(
-      "UPDATE books SET title = ?, author = ?, total_copies = ? WHERE id = ?",
-      [title.trim(), author.trim(), total_copies, req.params.id]
-    );
-    if (result.affectedRows === 0) {
-      return res.status(404).json({ error: "Book not found" });
+    const borrowedNow = current.total_copies - current.available_copies;
+    if (input.total_copies < borrowedNow) {
+      const message = `${borrowedNow} copy(ies) are currently borrowed, so total copies cannot be lower than ${borrowedNow}.`;
+      throw new HttpError(409, message, { total_copies: message });
     }
-    res.json({ id: Number(req.params.id), title, author, total_copies });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Failed to update book" });
-  }
-});
+    await assertNotDuplicate(input, id);
+
+    await pool.query(
+      "UPDATE books SET title = ?, author = ?, total_copies = ? WHERE id = ?",
+      [input.title, input.author, input.total_copies, id]
+    );
+    res.json(await findBook(id));
+  })
+);
 
 // DELETE /api/books/:id
-router.delete("/:id", async (req, res) => {
-  try {
-    const [result] = await pool.query<ResultSetHeader>(
-      "DELETE FROM books WHERE id = ?",
-      [req.params.id]
-    );
-    if (result.affectedRows === 0) {
-      return res.status(404).json({ error: "Book not found" });
+router.delete(
+  "/:id",
+  asyncHandler(async (req, res) => {
+    const id = parseId(req.params.id);
+    await findBook(id);
+
+    try {
+      await pool.query("DELETE FROM books WHERE id = ?", [id]);
+    } catch (err) {
+      if (mysqlErrorCode(err) === "ER_ROW_IS_REFERENCED_2") {
+        throw new HttpError(
+          409,
+          "This book cannot be deleted because it has borrow records. Delete or keep its records first."
+        );
+      }
+      throw err;
     }
-    res.json({ message: "Book deleted" });
-  } catch (err: any) {
-    if (err.code === "ER_ROW_IS_REFERENCED_2") {
-      return res
-        .status(409)
-        .json({ error: "Cannot delete a book that has borrow records" });
-    }
-    console.error(err);
-    res.status(500).json({ error: "Failed to delete book" });
-  }
-});
+    res.status(204).send();
+  })
+);
 
 export default router;
