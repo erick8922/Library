@@ -9,7 +9,7 @@ import { useToast } from "../components/Toast";
 import { useAsync } from "../hooks/useAsync";
 import { formatDate, plural } from "../utils";
 
-function invalid<T>(message: string): Promise<T> {
+function invalid(message: string): Promise<never> {
   return Promise.reject(new ApiError(message, 400));
 }
 

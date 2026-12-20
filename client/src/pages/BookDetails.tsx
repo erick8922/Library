@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ApiError, booksApi, borrowApi } from "../api";
+import { ApiError, borrowApi, membersApi } from "../api";
 import ConfirmDialog from "../components/ConfirmDialog";
 import Pagination from "../components/Pagination";
 import StatusBadge from "../components/StatusBadge";
@@ -9,14 +9,14 @@ import { useToast } from "../components/Toast";
 import { useAsync } from "../hooks/useAsync";
 import { formatDate, plural } from "../utils";
 
-function invalid<T>(message: string): Promise<T> {
+function invalid(message: string): Promise<never> {
   return Promise.reject(new ApiError(message, 400));
 }
 
-export default function BookDetails() {
+export default function MemberDetails() {
   const { id } = useParams();
-  const bookId = Number(id);
-  const valid = Number.isInteger(bookId) && bookId > 0;
+  const memberId = Number(id);
+  const valid = Number.isInteger(memberId) && memberId > 0;
   const navigate = useNavigate();
   const toast = useToast();
 
@@ -24,60 +24,64 @@ export default function BookDetails() {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
-  const book = useAsync(
-    () => (valid ? booksApi.get(bookId) : invalid("This book link is not valid.")),
-    `book-${id}`
+  const member = useAsync(
+    () =>
+      valid
+        ? membersApi.get(memberId)
+        : invalid("This member link is not valid."),
+    `member-${id}`
   );
   const history = useAsync(
     () =>
       valid
-        ? borrowApi.list({ book_id: bookId, page: historyPage, limit: 5 })
-        : invalid("This book link is not valid."),
-    `book-history-${id}-${historyPage}`
+        ? borrowApi.list({ member_id: memberId, page: historyPage, limit: 5 })
+        : invalid("This member link is not valid."),
+    `member-history-${id}-${historyPage}`
   );
 
   async function handleDelete() {
     setDeleting(true);
     try {
-      await booksApi.remove(bookId);
-      toast.success("The book was deleted.");
-      navigate("/books");
+      await membersApi.remove(memberId);
+      toast.success("The member was deleted.");
+      navigate("/members");
     } catch (err) {
-      toast.error(err instanceof ApiError ? err.message : "Could not delete the book.");
+      toast.error(
+        err instanceof ApiError ? err.message : "Could not delete the member."
+      );
       setConfirmOpen(false);
     } finally {
       setDeleting(false);
     }
   }
 
-  if (book.error) {
+  if (member.error) {
     return (
       <ErrorBox
-        message={book.error}
-        onRetry={book.reload}
-        backTo="/books"
-        backLabel="Back to books"
+        message={member.error}
+        onRetry={member.reload}
+        backTo="/members"
+        backLabel="Back to members"
       />
     );
   }
-  if (!book.data) return <Loading />;
+  if (!member.data) return <Loading />;
 
-  const b = book.data;
-  const onLoan = b.total_copies - b.available_copies;
+  const m = member.data;
 
   return (
     <div>
       <p>
-        <Link to="/books">← Back to books</Link>
+        <Link to="/members">← Back to members</Link>
       </p>
 
       <div className="page-header">
         <div>
-          <h1>{b.title}</h1>
-          <p className="muted">by {b.author}</p>
+          <h1>{m.name}</h1>
+          <p className="muted">Student ID: {m.student_id}</p>
         </div>
         <div className="header-actions">
-          <Link to={`/books/${b.id}/edit`} className="btn btn-secondary">
+          <Link to={`/members/${m.id}/edit`} className="btn btn-secondary">
             Edit
           </Link>
           <button
@@ -90,32 +94,22 @@ export default function BookDetails() {
         </div>
       </div>
 
-      <div className="stats">
-        <div className="stat-card">
-          <span className="stat-number">{b.total_copies}</span>
-          <span className="stat-label">Total copies</span>
-        </div>
-        <div className="stat-card">
-          <span className="stat-number">{b.available_copies}</span>
-          <span className="stat-label">Available now</span>
-        </div>
-        <div className="stat-card">
-          <span className="stat-number">{onLoan}</span>
-          <span className="stat-label">On loan</span>
-        </div>
+      <div className="card">
+        <p>
+          <strong>Mobile number:</strong> {m.contact}
+        </p>
+        <p style={{ margin: 0 }}>
+          <strong>Books on loan:</strong>{" "}
+          {m.active_borrows > 0
+            ? `${m.active_borrows} ${plural(m.active_borrows, "book", "books")}`
+            : "None"}
+        </p>
       </div>
 
-      <div className="card" style={{ marginTop: 16 }}>
-        {b.available_copies > 0 ? (
-          <Link to={`/borrow/new?book_id=${b.id}`} className="btn">
-            📖 Lend this book
-          </Link>
-        ) : (
-          <p style={{ margin: 0 }}>
-            All copies of this book are on loan right now. You can lend it again
-            after a copy is returned.
-          </p>
-        )}
+      <div className="card">
+        <Link to={`/borrow/new?member_id=${m.id}`} className="btn">
+          📖 Lend a book to this member
+        </Link>
       </div>
 
       <h2>Borrowing history</h2>
@@ -125,8 +119,8 @@ export default function BookDetails() {
         <Loading />
       ) : history.data.data.length === 0 ? (
         <EmptyState
-          title="Nobody has borrowed this book yet"
-          text="Its borrowing history will appear here."
+          title="This member has not borrowed any book yet"
+          text="Their borrowing history will appear here."
         />
       ) : (
         <>
@@ -134,7 +128,7 @@ export default function BookDetails() {
             <table className="data-table">
               <thead>
                 <tr>
-                  <th>Borrower</th>
+                  <th>Book</th>
                   <th>Borrowed</th>
                   <th>Due</th>
                   <th>Returned</th>
@@ -144,10 +138,8 @@ export default function BookDetails() {
               <tbody>
                 {history.data.data.map((record) => (
                   <tr key={record.id}>
-                    <td className="cell-title" data-label="Borrower">
-                      <Link to={`/members/${record.member_id}`}>
-                        {record.member_name}
-                      </Link>
+                    <td className="cell-title" data-label="Book">
+                      <Link to={`/books/${record.book_id}`}>{record.book_title}</Link>
                     </td>
                     <td data-label="Borrowed">{formatDate(record.date_borrowed)}</td>
                     <td data-label="Due">{formatDate(record.due_date)}</td>
@@ -172,18 +164,18 @@ export default function BookDetails() {
 
       <ConfirmDialog
         open={confirmOpen}
-        title="Delete this book?"
-        confirmText="Yes, delete it"
+        title="Delete this member?"
+        confirmText="Yes, delete"
         danger
         busy={deleting}
         onConfirm={handleDelete}
         onCancel={() => setConfirmOpen(false)}
       >
         <p>
-          Are you sure you want to delete <strong>{b.title}</strong>? This cannot be
+          Are you sure you want to delete <strong>{m.name}</strong>? This cannot be
           undone.
         </p>
-        <p className="muted">A book that has borrow records cannot be deleted.</p>
+        <p className="muted">A member who has borrow records cannot be deleted.</p>
       </ConfirmDialog>
     </div>
   );
