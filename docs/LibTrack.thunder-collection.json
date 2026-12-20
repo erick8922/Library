@@ -1,0 +1,1960 @@
+{
+  "client": "Thunder Client",
+  "collectionName": "LibTrack API Tests",
+  "dateExported": "2026-12-20T06:56:38.000Z",
+  "version": "1.2",
+  "folders": [
+    {
+      "_id": "0c5532be-679e-4cf6-8079-004dcb1be113",
+      "name": "A Health",
+      "containerId": "",
+      "created": "2026-12-20T06:56:38.000Z",
+      "sortNum": 10000
+    },
+    {
+      "_id": "96b12ce6-daba-46ee-966d-0a2f36f1fa4a",
+      "name": "B Create test data",
+      "containerId": "",
+      "created": "2026-12-20T06:56:38.000Z",
+      "sortNum": 20000
+    },
+    {
+      "_id": "dccbfae4-dddf-488f-b9bf-52f2a7c4e693",
+      "name": "C Reads search filter pagination",
+      "containerId": "",
+      "created": "2026-12-20T06:56:38.000Z",
+      "sortNum": 30000
+    },
+    {
+      "_id": "8329085a-5957-40a0-8cd6-75e26a3c92b7",
+      "name": "D Errors books and members",
+      "containerId": "",
+      "created": "2026-12-20T06:56:38.000Z",
+      "sortNum": 40000
+    },
+    {
+      "_id": "d1b3205b-5080-4d7a-a0ca-77e42231d9ec",
+      "name": "E Borrow",
+      "containerId": "",
+      "created": "2026-12-20T06:56:38.000Z",
+      "sortNum": 50000
+    },
+    {
+      "_id": "e0c5912e-624c-4376-85e8-4ec835e89765",
+      "name": "F Borrow reads",
+      "containerId": "",
+      "created": "2026-12-20T06:56:38.000Z",
+      "sortNum": 60000
+    },
+    {
+      "_id": "7ac51857-2827-4029-adf3-f24a9e8bef38",
+      "name": "G Rules update return",
+      "containerId": "",
+      "created": "2026-12-20T06:56:38.000Z",
+      "sortNum": 70000
+    },
+    {
+      "_id": "32bb9a09-df0e-4537-b4f2-ad1518f51d29",
+      "name": "H Clean up",
+      "containerId": "",
+      "created": "2026-12-20T06:56:38.000Z",
+      "sortNum": 80000
+    }
+  ],
+  "requests": [
+    {
+      "_id": "57e46760-6182-45ee-9ba2-2d73f111860e",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "0c5532be-679e-4cf6-8079-004dcb1be113",
+      "name": "01 GET health check",
+      "url": "http://localhost:5000/api/health",
+      "method": "GET",
+      "sortNum": 10000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "e6d6dd7f-54d7-448e-9cf6-1e62d26b18dd",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "0c5532be-679e-4cf6-8079-004dcb1be113",
+      "name": "02 GET dashboard totals",
+      "url": "http://localhost:5000/api/dashboard",
+      "method": "GET",
+      "sortNum": 20000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "5d40c1b9-37e5-4683-b1bf-568bd6656d7d",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "0c5532be-679e-4cf6-8079-004dcb1be113",
+      "name": "03 GET unknown endpoint 404",
+      "url": "http://localhost:5000/api/xyz",
+      "method": "GET",
+      "sortNum": 30000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "404"
+        }
+      ]
+    },
+    {
+      "_id": "d8d738b6-78fb-42a1-9b6a-06bcb5b108bd",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "96b12ce6-daba-46ee-966d-0a2f36f1fa4a",
+      "name": "04 POST add Demo Book A",
+      "url": "http://localhost:5000/api/books",
+      "method": "POST",
+      "sortNum": 40000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "201"
+        },
+        {
+          "type": "set-env-var",
+          "custom": "json.id",
+          "action": "setto",
+          "value": "{{BOOK_A}}"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"title\": \"Demo Book A\",\n  \"author\": \"Demo Author\",\n  \"total_copies\": 2\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "ddbc8fee-d3a2-4727-a866-f033cb7b47b6",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "96b12ce6-daba-46ee-966d-0a2f36f1fa4a",
+      "name": "05 POST add Demo Book B",
+      "url": "http://localhost:5000/api/books",
+      "method": "POST",
+      "sortNum": 50000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "201"
+        },
+        {
+          "type": "set-env-var",
+          "custom": "json.id",
+          "action": "setto",
+          "value": "{{BOOK_B}}"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"title\": \"Demo Book B\",\n  \"author\": \"Demo Author\",\n  \"total_copies\": 1\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "6bf196bf-b5c2-4441-a93f-5d273ead5301",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "96b12ce6-daba-46ee-966d-0a2f36f1fa4a",
+      "name": "06 POST add Demo Book C",
+      "url": "http://localhost:5000/api/books",
+      "method": "POST",
+      "sortNum": 60000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "201"
+        },
+        {
+          "type": "set-env-var",
+          "custom": "json.id",
+          "action": "setto",
+          "value": "{{BOOK_C}}"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"title\": \"Demo Book C\",\n  \"author\": \"Demo Author\",\n  \"total_copies\": 1\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "db76db5e-ade7-4b8b-866b-e14fd4d6b38b",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "96b12ce6-daba-46ee-966d-0a2f36f1fa4a",
+      "name": "07 POST add Demo Member One",
+      "url": "http://localhost:5000/api/members",
+      "method": "POST",
+      "sortNum": 70000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "201"
+        },
+        {
+          "type": "set-env-var",
+          "custom": "json.id",
+          "action": "setto",
+          "value": "{{MEMBER_1}}"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"name\": \"Demo Member One\",\n  \"student_id\": \"DEMO-0001\",\n  \"contact\": \"09171234567\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "fbe507d8-e2fd-471c-9041-25430638d610",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "96b12ce6-daba-46ee-966d-0a2f36f1fa4a",
+      "name": "08 POST add Demo Member Two",
+      "url": "http://localhost:5000/api/members",
+      "method": "POST",
+      "sortNum": 80000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "201"
+        },
+        {
+          "type": "set-env-var",
+          "custom": "json.id",
+          "action": "setto",
+          "value": "{{MEMBER_2}}"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"name\": \"Demo Member Two\",\n  \"student_id\": \"DEMO-0002\",\n  \"contact\": \"09181234567\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "f862480b-ee4b-4e37-825b-526b85f93e1a",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "dccbfae4-dddf-488f-b9bf-52f2a7c4e693",
+      "name": "09 GET all books",
+      "url": "http://localhost:5000/api/books",
+      "method": "GET",
+      "sortNum": 90000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "6c7d5c3b-0a15-4c7f-a61b-36455857b891",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "dccbfae4-dddf-488f-b9bf-52f2a7c4e693",
+      "name": "10 GET search books by text",
+      "url": "http://localhost:5000/api/books?search=demo",
+      "method": "GET",
+      "sortNum": 100000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [
+        {
+          "name": "search",
+          "value": "demo",
+          "isPath": false
+        }
+      ],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "db655c86-8138-43ff-bbba-5bf639e86a2c",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "dccbfae4-dddf-488f-b9bf-52f2a7c4e693",
+      "name": "11 GET books page 1 limit 2",
+      "url": "http://localhost:5000/api/books?page=1&limit=2",
+      "method": "GET",
+      "sortNum": 110000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [
+        {
+          "name": "page",
+          "value": "1",
+          "isPath": false
+        },
+        {
+          "name": "limit",
+          "value": "2",
+          "isPath": false
+        }
+      ],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "92cc12b7-03db-4bbc-a786-74c4bd7166a5",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "dccbfae4-dddf-488f-b9bf-52f2a7c4e693",
+      "name": "12 GET books available only",
+      "url": "http://localhost:5000/api/books?availability=available",
+      "method": "GET",
+      "sortNum": 120000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [
+        {
+          "name": "availability",
+          "value": "available",
+          "isPath": false
+        }
+      ],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "de92019d-49c4-4b5e-8d14-998f2a043694",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "dccbfae4-dddf-488f-b9bf-52f2a7c4e693",
+      "name": "13 GET one book",
+      "url": "http://localhost:5000/api/books/{{BOOK_A}}",
+      "method": "GET",
+      "sortNum": 130000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "ef84d5e0-3732-40c5-bb92-49a2d16508dc",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "dccbfae4-dddf-488f-b9bf-52f2a7c4e693",
+      "name": "14 GET all members",
+      "url": "http://localhost:5000/api/members",
+      "method": "GET",
+      "sortNum": 140000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "5e4433d4-ca00-4d9f-a3d8-7c85306378b7",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "dccbfae4-dddf-488f-b9bf-52f2a7c4e693",
+      "name": "15 GET search members",
+      "url": "http://localhost:5000/api/members?search=demo",
+      "method": "GET",
+      "sortNum": 150000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [
+        {
+          "name": "search",
+          "value": "demo",
+          "isPath": false
+        }
+      ],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "1cad0906-88a0-4a5e-ba46-de6bf7c9d472",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "dccbfae4-dddf-488f-b9bf-52f2a7c4e693",
+      "name": "16 GET members with no loans",
+      "url": "http://localhost:5000/api/members?borrowing=no",
+      "method": "GET",
+      "sortNum": 160000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [
+        {
+          "name": "borrowing",
+          "value": "no",
+          "isPath": false
+        }
+      ],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "ed891688-d839-4dd6-886b-e47f517529df",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "dccbfae4-dddf-488f-b9bf-52f2a7c4e693",
+      "name": "17 GET one member",
+      "url": "http://localhost:5000/api/members/{{MEMBER_1}}",
+      "method": "GET",
+      "sortNum": 170000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "c120f740-33d6-4d06-8d59-2f2d27ca2e6b",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "dccbfae4-dddf-488f-b9bf-52f2a7c4e693",
+      "name": "18 GET all borrow records",
+      "url": "http://localhost:5000/api/borrow",
+      "method": "GET",
+      "sortNum": 180000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "ad55714f-e72a-4a8c-ada5-165992f09235",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "8329085a-5957-40a0-8cd6-75e26a3c92b7",
+      "name": "19 POST book empty fields 400",
+      "url": "http://localhost:5000/api/books",
+      "method": "POST",
+      "sortNum": 190000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "400"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"title\": \"\",\n  \"author\": \"\",\n  \"total_copies\": 0\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "421f4a4b-c51b-4137-8f6f-ae00820eec22",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "8329085a-5957-40a0-8cd6-75e26a3c92b7",
+      "name": "20 POST book duplicate 409",
+      "url": "http://localhost:5000/api/books",
+      "method": "POST",
+      "sortNum": 200000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "409"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"title\": \"Demo Book A\",\n  \"author\": \"Demo Author\",\n  \"total_copies\": 2\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "81da2b18-30e4-4286-9b19-02996df5eef5",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "8329085a-5957-40a0-8cd6-75e26a3c92b7",
+      "name": "21 POST book copies as text 400",
+      "url": "http://localhost:5000/api/books",
+      "method": "POST",
+      "sortNum": 210000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "400"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"title\": \"X\",\n  \"author\": \"Y\",\n  \"total_copies\": \"5\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "432753c7-e15d-41e6-9d86-fe771294ec56",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "8329085a-5957-40a0-8cd6-75e26a3c92b7",
+      "name": "22 GET book invalid id 400",
+      "url": "http://localhost:5000/api/books/abc",
+      "method": "GET",
+      "sortNum": 220000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "400"
+        }
+      ]
+    },
+    {
+      "_id": "5a2a6bf6-267a-460e-8b64-0454d730470d",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "8329085a-5957-40a0-8cd6-75e26a3c92b7",
+      "name": "23 GET book not found 404",
+      "url": "http://localhost:5000/api/books/99999999",
+      "method": "GET",
+      "sortNum": 230000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "404"
+        }
+      ]
+    },
+    {
+      "_id": "53b6858d-e3bd-4666-998a-b21df8d51c0d",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "8329085a-5957-40a0-8cd6-75e26a3c92b7",
+      "name": "24 GET books bad availability 400",
+      "url": "http://localhost:5000/api/books?availability=xyz",
+      "method": "GET",
+      "sortNum": 240000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [
+        {
+          "name": "availability",
+          "value": "xyz",
+          "isPath": false
+        }
+      ],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "400"
+        }
+      ]
+    },
+    {
+      "_id": "474ffed7-4bf2-4851-8f38-d0048e1dff0d",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "8329085a-5957-40a0-8cd6-75e26a3c92b7",
+      "name": "25 PUT edit book author 200",
+      "url": "http://localhost:5000/api/books/{{BOOK_A}}",
+      "method": "PUT",
+      "sortNum": 250000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"title\": \"Demo Book A\",\n  \"author\": \"Demo Author Edited\",\n  \"total_copies\": 2\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "7101e610-b697-4879-ada2-07c00ddd400b",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "8329085a-5957-40a0-8cd6-75e26a3c92b7",
+      "name": "26 PUT book empty fields 400",
+      "url": "http://localhost:5000/api/books/{{BOOK_A}}",
+      "method": "PUT",
+      "sortNum": 260000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "400"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"title\": \"\",\n  \"author\": \"\",\n  \"total_copies\": 0\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "2c76f5d0-ebf5-486c-827a-e65a1068b29c",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "8329085a-5957-40a0-8cd6-75e26a3c92b7",
+      "name": "27 PUT book not found 404",
+      "url": "http://localhost:5000/api/books/99999999",
+      "method": "PUT",
+      "sortNum": 270000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "404"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"title\": \"Nothing\",\n  \"author\": \"Nobody\",\n  \"total_copies\": 1\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "3eca766a-0e48-455a-9410-30f9edfdb3d2",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "8329085a-5957-40a0-8cd6-75e26a3c92b7",
+      "name": "28 POST member wrong mobile 400",
+      "url": "http://localhost:5000/api/members",
+      "method": "POST",
+      "sortNum": 280000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "400"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"name\": \"Juan Dela Cruz\",\n  \"student_id\": \"DEMO-0009\",\n  \"contact\": \"123\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "f0c3b9d8-755d-4929-b685-fb2841b29b41",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "8329085a-5957-40a0-8cd6-75e26a3c92b7",
+      "name": "29 POST member name with numbers 400",
+      "url": "http://localhost:5000/api/members",
+      "method": "POST",
+      "sortNum": 290000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "400"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"name\": \"Juan123\",\n  \"student_id\": \"DEMO-0009\",\n  \"contact\": \"09171234567\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "3a521b16-c407-4bf7-95bb-f653bf114724",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "8329085a-5957-40a0-8cd6-75e26a3c92b7",
+      "name": "30 POST member duplicate student ID 409",
+      "url": "http://localhost:5000/api/members",
+      "method": "POST",
+      "sortNum": 300000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "409"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"name\": \"Another Person\",\n  \"student_id\": \"DEMO-0001\",\n  \"contact\": \"09171234567\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "5ad42b86-5e26-45ba-9c36-fe5b7e3fe3da",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "8329085a-5957-40a0-8cd6-75e26a3c92b7",
+      "name": "31 GET member not found 404",
+      "url": "http://localhost:5000/api/members/99999999",
+      "method": "GET",
+      "sortNum": 310000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "404"
+        }
+      ]
+    },
+    {
+      "_id": "f7a49968-15b6-40c6-bd25-942969641fde",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "8329085a-5957-40a0-8cd6-75e26a3c92b7",
+      "name": "32 GET members bad borrowing 400",
+      "url": "http://localhost:5000/api/members?borrowing=xyz",
+      "method": "GET",
+      "sortNum": 320000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [
+        {
+          "name": "borrowing",
+          "value": "xyz",
+          "isPath": false
+        }
+      ],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "400"
+        }
+      ]
+    },
+    {
+      "_id": "ff872022-9343-438c-b5c4-bfeb6dfa1c43",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "8329085a-5957-40a0-8cd6-75e26a3c92b7",
+      "name": "33 PUT edit member name 200",
+      "url": "http://localhost:5000/api/members/{{MEMBER_2}}",
+      "method": "PUT",
+      "sortNum": 330000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"name\": \"Demo Member Two Edited\",\n  \"student_id\": \"DEMO-0002\",\n  \"contact\": \"09181234567\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "576d5699-b178-40ea-af23-012c4ff9f51a",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "8329085a-5957-40a0-8cd6-75e26a3c92b7",
+      "name": "34 PUT member not found 404",
+      "url": "http://localhost:5000/api/members/99999999",
+      "method": "PUT",
+      "sortNum": 340000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "404"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"name\": \"Nobody Here\",\n  \"student_id\": \"DEMO-0008\",\n  \"contact\": \"09171234567\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "5a8c14bb-f49e-40ae-bf8f-dc1baf0d1984",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "d1b3205b-5080-4d7a-a0ca-77e42231d9ec",
+      "name": "35 POST lend Book A to Member One",
+      "url": "http://localhost:5000/api/borrow",
+      "method": "POST",
+      "sortNum": 350000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "201"
+        },
+        {
+          "type": "set-env-var",
+          "custom": "json.id",
+          "action": "setto",
+          "value": "{{REC_1}}"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"book_id\": {{BOOK_A}},\n  \"member_id\": {{MEMBER_1}}\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "6199a7bf-13c4-43c9-aba0-81b41dbbb4c3",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "d1b3205b-5080-4d7a-a0ca-77e42231d9ec",
+      "name": "36 POST lend Book A to Member Two",
+      "url": "http://localhost:5000/api/borrow",
+      "method": "POST",
+      "sortNum": 360000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "201"
+        },
+        {
+          "type": "set-env-var",
+          "custom": "json.id",
+          "action": "setto",
+          "value": "{{REC_2}}"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"book_id\": {{BOOK_A}},\n  \"member_id\": {{MEMBER_2}}\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "96e38895-7461-4e8a-9c89-11e22c19c8b1",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "d1b3205b-5080-4d7a-a0ca-77e42231d9ec",
+      "name": "37 POST lend Book C to Member One",
+      "url": "http://localhost:5000/api/borrow",
+      "method": "POST",
+      "sortNum": 370000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "201"
+        },
+        {
+          "type": "set-env-var",
+          "custom": "json.id",
+          "action": "setto",
+          "value": "{{REC_3}}"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"book_id\": {{BOOK_C}},\n  \"member_id\": {{MEMBER_1}}\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "5779b15e-9b44-43cc-b42a-aeee85e1afd7",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "d1b3205b-5080-4d7a-a0ca-77e42231d9ec",
+      "name": "38 POST borrow same book again 409",
+      "url": "http://localhost:5000/api/borrow",
+      "method": "POST",
+      "sortNum": 380000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "409"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"book_id\": {{BOOK_A}},\n  \"member_id\": {{MEMBER_1}}\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "5f0b6596-9b84-4de2-9655-bba597f431dc",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "d1b3205b-5080-4d7a-a0ca-77e42231d9ec",
+      "name": "39 POST borrow no copy left 409",
+      "url": "http://localhost:5000/api/borrow",
+      "method": "POST",
+      "sortNum": 390000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "409"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"book_id\": {{BOOK_C}},\n  \"member_id\": {{MEMBER_2}}\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "2def0764-1a43-4108-a4b4-eda8f724e8a6",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "d1b3205b-5080-4d7a-a0ca-77e42231d9ec",
+      "name": "40 POST borrow missing book_id 400",
+      "url": "http://localhost:5000/api/borrow",
+      "method": "POST",
+      "sortNum": 400000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "400"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"member_id\": {{MEMBER_1}}\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "347a5424-01f2-4931-9f41-fc79a2fdc80e",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "d1b3205b-5080-4d7a-a0ca-77e42231d9ec",
+      "name": "41 POST borrow due date in past 400",
+      "url": "http://localhost:5000/api/borrow",
+      "method": "POST",
+      "sortNum": 410000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "400"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"book_id\": {{BOOK_B}},\n  \"member_id\": {{MEMBER_1}},\n  \"due_date\": \"2020-01-01\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "ca53abb6-9185-4eba-a5e4-810d0dc9a1f6",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "d1b3205b-5080-4d7a-a0ca-77e42231d9ec",
+      "name": "42 POST borrow book not found 404",
+      "url": "http://localhost:5000/api/borrow",
+      "method": "POST",
+      "sortNum": 420000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "404"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"book_id\": 99999999,\n  \"member_id\": {{MEMBER_1}}\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "dcb78e92-fdf6-462b-92a2-1da3f51e7129",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "d1b3205b-5080-4d7a-a0ca-77e42231d9ec",
+      "name": "43 POST borrow member not found 404",
+      "url": "http://localhost:5000/api/borrow",
+      "method": "POST",
+      "sortNum": 430000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "404"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"book_id\": {{BOOK_B}},\n  \"member_id\": 99999999\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "2a12c4dd-7b31-4635-90fd-c3d1792a6388",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "e0c5912e-624c-4376-85e8-4ec835e89765",
+      "name": "44 GET borrow active",
+      "url": "http://localhost:5000/api/borrow?status=active",
+      "method": "GET",
+      "sortNum": 440000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [
+        {
+          "name": "status",
+          "value": "active",
+          "isPath": false
+        }
+      ],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "16ee751b-6c42-4c2e-983a-eb5fc16baf78",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "e0c5912e-624c-4376-85e8-4ec835e89765",
+      "name": "45 GET borrow search",
+      "url": "http://localhost:5000/api/borrow?search=demo",
+      "method": "GET",
+      "sortNum": 450000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [
+        {
+          "name": "search",
+          "value": "demo",
+          "isPath": false
+        }
+      ],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "c2645d53-bdc5-405d-905d-622d6ded88d9",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "e0c5912e-624c-4376-85e8-4ec835e89765",
+      "name": "46 GET borrow by book",
+      "url": "http://localhost:5000/api/borrow?book_id={{BOOK_A}}",
+      "method": "GET",
+      "sortNum": 460000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [
+        {
+          "name": "book_id",
+          "value": "{{BOOK_A}}",
+          "isPath": false
+        }
+      ],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "c8e29600-5208-48b3-a3d9-ec55aa574d75",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "e0c5912e-624c-4376-85e8-4ec835e89765",
+      "name": "47 GET borrow by member",
+      "url": "http://localhost:5000/api/borrow?member_id={{MEMBER_1}}",
+      "method": "GET",
+      "sortNum": 470000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [
+        {
+          "name": "member_id",
+          "value": "{{MEMBER_1}}",
+          "isPath": false
+        }
+      ],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "16728950-9e30-4201-ab99-d27e12547ccc",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "e0c5912e-624c-4376-85e8-4ec835e89765",
+      "name": "48 GET one borrow record",
+      "url": "http://localhost:5000/api/borrow/{{REC_1}}",
+      "method": "GET",
+      "sortNum": 480000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "1c2afc74-de66-4332-b764-ad546e363f49",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "e0c5912e-624c-4376-85e8-4ec835e89765",
+      "name": "49 GET borrow not found 404",
+      "url": "http://localhost:5000/api/borrow/99999999",
+      "method": "GET",
+      "sortNum": 490000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "404"
+        }
+      ]
+    },
+    {
+      "_id": "62fd4da1-5b9b-4912-9dca-ae6b576c0e4d",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "e0c5912e-624c-4376-85e8-4ec835e89765",
+      "name": "50 GET borrow bad status 400",
+      "url": "http://localhost:5000/api/borrow?status=xyz",
+      "method": "GET",
+      "sortNum": 500000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [
+        {
+          "name": "status",
+          "value": "xyz",
+          "isPath": false
+        }
+      ],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "400"
+        }
+      ]
+    },
+    {
+      "_id": "6be0c7f8-6680-4840-bae0-fa4947d97c75",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "e0c5912e-624c-4376-85e8-4ec835e89765",
+      "name": "51 GET Book A no copy left",
+      "url": "http://localhost:5000/api/books/{{BOOK_A}}",
+      "method": "GET",
+      "sortNum": 510000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "e426b133-f2e5-4f76-a69b-5f5f285cead6",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "e0c5912e-624c-4376-85e8-4ec835e89765",
+      "name": "52 GET books unavailable only",
+      "url": "http://localhost:5000/api/books?availability=unavailable",
+      "method": "GET",
+      "sortNum": 520000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [
+        {
+          "name": "availability",
+          "value": "unavailable",
+          "isPath": false
+        }
+      ],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "56bcf934-a320-4b9b-86d6-da6cbdba8a6c",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "e0c5912e-624c-4376-85e8-4ec835e89765",
+      "name": "53 GET members with loans",
+      "url": "http://localhost:5000/api/members?borrowing=yes",
+      "method": "GET",
+      "sortNum": 530000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [
+        {
+          "name": "borrowing",
+          "value": "yes",
+          "isPath": false
+        }
+      ],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "8aa4cc12-0d71-4e7f-8ab8-9e6006d0b936",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "7ac51857-2827-4029-adf3-f24a9e8bef38",
+      "name": "54 PUT book copies too low 409",
+      "url": "http://localhost:5000/api/books/{{BOOK_A}}",
+      "method": "PUT",
+      "sortNum": 540000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "409"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"title\": \"Demo Book A\",\n  \"author\": \"Demo Author Edited\",\n  \"total_copies\": 1\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "cae53a57-da0c-45f5-ab00-00deb7c39c80",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "7ac51857-2827-4029-adf3-f24a9e8bef38",
+      "name": "55 PUT book more copies 200",
+      "url": "http://localhost:5000/api/books/{{BOOK_A}}",
+      "method": "PUT",
+      "sortNum": 550000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"title\": \"Demo Book A\",\n  \"author\": \"Demo Author Edited\",\n  \"total_copies\": 5\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "b5b77834-c8e5-4098-b417-1b50b0518f64",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "7ac51857-2827-4029-adf3-f24a9e8bef38",
+      "name": "56 DELETE book with records 409",
+      "url": "http://localhost:5000/api/books/{{BOOK_A}}",
+      "method": "DELETE",
+      "sortNum": 560000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "409"
+        }
+      ]
+    },
+    {
+      "_id": "84158194-597c-4d92-91c3-6e43a6e8744a",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "7ac51857-2827-4029-adf3-f24a9e8bef38",
+      "name": "57 DELETE member with records 409",
+      "url": "http://localhost:5000/api/members/{{MEMBER_1}}",
+      "method": "DELETE",
+      "sortNum": 570000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "409"
+        }
+      ]
+    },
+    {
+      "_id": "e34653dc-6ae2-4e6a-add8-590562ef964e",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "7ac51857-2827-4029-adf3-f24a9e8bef38",
+      "name": "58 PUT change due date 200",
+      "url": "http://localhost:5000/api/borrow/{{REC_1}}",
+      "method": "PUT",
+      "sortNum": 580000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"due_date\": \"2027-01-18\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "3118f231-05f8-497a-b68f-b4c588189ec6",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "7ac51857-2827-4029-adf3-f24a9e8bef38",
+      "name": "59 PUT due date in past 400",
+      "url": "http://localhost:5000/api/borrow/{{REC_1}}",
+      "method": "PUT",
+      "sortNum": 590000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "400"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"due_date\": \"2020-01-01\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "d695095c-5a4d-4dc0-9584-ffcc57f1ba01",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "7ac51857-2827-4029-adf3-f24a9e8bef38",
+      "name": "60 PUT due date too far 400",
+      "url": "http://localhost:5000/api/borrow/{{REC_1}}",
+      "method": "PUT",
+      "sortNum": 600000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "400"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"due_date\": \"2027-12-31\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "efae2ef8-5294-4a80-868b-b5fab3968ea8",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "7ac51857-2827-4029-adf3-f24a9e8bef38",
+      "name": "61 PUT return book 200",
+      "url": "http://localhost:5000/api/borrow/{{REC_3}}/return",
+      "method": "PUT",
+      "sortNum": 610000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "e07fc23d-bf61-4b72-bc37-e94fa5377abc",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "7ac51857-2827-4029-adf3-f24a9e8bef38",
+      "name": "62 PUT return again 409",
+      "url": "http://localhost:5000/api/borrow/{{REC_3}}/return",
+      "method": "PUT",
+      "sortNum": 620000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "409"
+        }
+      ]
+    },
+    {
+      "_id": "c1656afd-a185-4024-852c-c56a5077defc",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "7ac51857-2827-4029-adf3-f24a9e8bef38",
+      "name": "63 PUT due date of returned 409",
+      "url": "http://localhost:5000/api/borrow/{{REC_3}}",
+      "method": "PUT",
+      "sortNum": 630000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "409"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"due_date\": \"2027-01-18\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "e70533fe-d255-4386-b2e1-b4d3324eb30a",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "7ac51857-2827-4029-adf3-f24a9e8bef38",
+      "name": "64 PUT return not found 404",
+      "url": "http://localhost:5000/api/borrow/99999999/return",
+      "method": "PUT",
+      "sortNum": 640000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "404"
+        }
+      ]
+    },
+    {
+      "_id": "3d14db2b-534d-4804-bf48-a84d8b922baf",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "7ac51857-2827-4029-adf3-f24a9e8bef38",
+      "name": "65 GET borrow returned only",
+      "url": "http://localhost:5000/api/borrow?status=returned",
+      "method": "GET",
+      "sortNum": 650000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [
+        {
+          "name": "status",
+          "value": "returned",
+          "isPath": false
+        }
+      ],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "7fa5b62e-0e72-4b5d-ad8b-cf0e6c95f2a5",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "32bb9a09-df0e-4537-b4f2-ad1518f51d29",
+      "name": "66 DELETE borrow record 1",
+      "url": "http://localhost:5000/api/borrow/{{REC_1}}",
+      "method": "DELETE",
+      "sortNum": 660000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "204"
+        }
+      ]
+    },
+    {
+      "_id": "7c6336e7-a90a-4481-8450-9750b8631cec",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "32bb9a09-df0e-4537-b4f2-ad1518f51d29",
+      "name": "67 DELETE borrow record 2",
+      "url": "http://localhost:5000/api/borrow/{{REC_2}}",
+      "method": "DELETE",
+      "sortNum": 670000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "204"
+        }
+      ]
+    },
+    {
+      "_id": "ed4d0715-3f45-47fe-a998-505c12c38079",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "32bb9a09-df0e-4537-b4f2-ad1518f51d29",
+      "name": "68 DELETE borrow record 3",
+      "url": "http://localhost:5000/api/borrow/{{REC_3}}",
+      "method": "DELETE",
+      "sortNum": 680000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "204"
+        }
+      ]
+    },
+    {
+      "_id": "bec8fea4-f783-4b43-8a15-26799eb170c0",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "32bb9a09-df0e-4537-b4f2-ad1518f51d29",
+      "name": "69 DELETE borrow record again 404",
+      "url": "http://localhost:5000/api/borrow/{{REC_1}}",
+      "method": "DELETE",
+      "sortNum": 690000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "404"
+        }
+      ]
+    },
+    {
+      "_id": "6aa5e859-38e0-4326-8767-9818d8178b51",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "32bb9a09-df0e-4537-b4f2-ad1518f51d29",
+      "name": "70 DELETE Book A",
+      "url": "http://localhost:5000/api/books/{{BOOK_A}}",
+      "method": "DELETE",
+      "sortNum": 700000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "204"
+        }
+      ]
+    },
+    {
+      "_id": "c461f8ad-0193-4113-8187-b544d119fd05",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "32bb9a09-df0e-4537-b4f2-ad1518f51d29",
+      "name": "71 DELETE Book B",
+      "url": "http://localhost:5000/api/books/{{BOOK_B}}",
+      "method": "DELETE",
+      "sortNum": 710000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "204"
+        }
+      ]
+    },
+    {
+      "_id": "9c1e465d-82a6-4b08-b118-aec6e07e9ac7",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "32bb9a09-df0e-4537-b4f2-ad1518f51d29",
+      "name": "72 DELETE Book C",
+      "url": "http://localhost:5000/api/books/{{BOOK_C}}",
+      "method": "DELETE",
+      "sortNum": 720000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "204"
+        }
+      ]
+    },
+    {
+      "_id": "b673e022-e527-4ff3-a005-e19f92ae3290",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "32bb9a09-df0e-4537-b4f2-ad1518f51d29",
+      "name": "73 DELETE Book A again 404",
+      "url": "http://localhost:5000/api/books/{{BOOK_A}}",
+      "method": "DELETE",
+      "sortNum": 730000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "404"
+        }
+      ]
+    },
+    {
+      "_id": "c66fc5bc-d6d8-436a-bc3b-2bd2d5efca59",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "32bb9a09-df0e-4537-b4f2-ad1518f51d29",
+      "name": "74 DELETE Member One",
+      "url": "http://localhost:5000/api/members/{{MEMBER_1}}",
+      "method": "DELETE",
+      "sortNum": 740000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "204"
+        }
+      ]
+    },
+    {
+      "_id": "2bd919ea-321a-4563-848c-8715426873e3",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "32bb9a09-df0e-4537-b4f2-ad1518f51d29",
+      "name": "75 DELETE Member Two",
+      "url": "http://localhost:5000/api/members/{{MEMBER_2}}",
+      "method": "DELETE",
+      "sortNum": 750000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "204"
+        }
+      ]
+    },
+    {
+      "_id": "10826022-9c29-4197-a4f1-3baa4cb98023",
+      "colId": "73fe03fb-7e90-41fd-bf18-7986abc39d4c",
+      "containerId": "32bb9a09-df0e-4537-b4f2-ad1518f51d29",
+      "name": "76 DELETE Member One again 404",
+      "url": "http://localhost:5000/api/members/{{MEMBER_1}}",
+      "method": "DELETE",
+      "sortNum": 760000,
+      "created": "2026-12-20T06:56:38.000Z",
+      "modified": "2026-12-20T06:56:38.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "404"
+        }
+      ]
+    }
+  ]
+}
